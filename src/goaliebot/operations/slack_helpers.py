@@ -32,8 +32,24 @@ def compose_goalie_notification(next_goalie, next_deputy, user_group_id, cadence
     )
 
 
+def append_custom_message(message, custom_message):
+    if custom_message is None:
+        return message
+    trimmed_message = custom_message.strip()
+    if not trimmed_message:
+        return message
+    return f"{message}\n{trimmed_message}"
+
+
 def perform_slack_rotation_updates(
-    client, slack_channels, user_group_id, next_goalie, next_deputy, message, commands
+    client,
+    slack_channels,
+    user_group_id,
+    next_goalie,
+    next_deputy,
+    topic_message,
+    chat_message,
+    commands,
 ):
     if Command.UPDATE_USER_GROUP in commands:
         update_usergroup_with_goalie_and_deputy(
@@ -41,7 +57,7 @@ def perform_slack_rotation_updates(
         )
 
     if Command.UPDATE_TOPIC_DESCRIPTION in commands:
-        update_channel_description(client, slack_channels, message)
+        update_channel_description(client, slack_channels, topic_message)
 
     if Command.SEND_SLACK_MESSAGE in commands:
-        send_goalie_notification(client, slack_channels, message)
+        send_goalie_notification(client, slack_channels, chat_message)

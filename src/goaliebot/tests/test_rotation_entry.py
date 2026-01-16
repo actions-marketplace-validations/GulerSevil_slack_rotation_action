@@ -97,6 +97,7 @@ def test_cli_help():
     assert "Notify Slack about the goalie rotation" in result.output
     assert "--file-path" in result.output
     assert "--slack-token" in result.output
+    assert "--custom-message" in result.output
 
 
 def test_cli_missing_required_args():

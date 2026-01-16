@@ -1,6 +1,7 @@
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 from .slack_helpers import (
+    append_custom_message,
     compose_goalie_notification,
     perform_slack_rotation_updates,
 )
@@ -16,11 +17,13 @@ def run_slack_commands(
     user_group_id,
     commands,
     cadence,
+    custom_message=None,
 ):
     client = WebClient(token=slack_token)
-    message = compose_goalie_notification(
+    base_message = compose_goalie_notification(
         next_goalie, next_deputy, user_group_id, cadence
     )
+    chat_message = append_custom_message(base_message, custom_message)
     try:
         perform_slack_rotation_updates(
             client,
@@ -28,7 +31,8 @@ def run_slack_commands(
             user_group_id,
             next_goalie,
             next_deputy,
-            message,
+            base_message,
+            chat_message,
             commands,
         )
         print_success_summary(

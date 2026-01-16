@@ -16,24 +16,26 @@ A custom GitHub Action that automatically rotates your team's goalie (on-call le
 
 ## 🧩 Inputs
 
-| Name                | Description                                                                        | Required | Default           |
-|---------------------|------------------------------------------------------------------------------------|----------|-------------------|
-| `slack-token`       | Slack user token with permissions (see below)                                      | ✅       | —                 |
-| `slack-channels`    | Comma-separated list of Slack channel IDs (required only for some commands , or if commands omitted)       | ❌       | —                 |
-| `file-path`         | Path to the goalie rotation file                                                   | ✅       | —                 |
-| `mode`              | Rotation mode (`next_as_deputy`, `fixed_full`, etc.)                               | ✅       | `next_as_deputy`  |
-| `user-group-handle` | Slack user group handle (required for `update_user_group`, or if commands omitted) | ❌ | —          |
-| `commands`          | Pipe-separated list of Slack commands to run (see below)                           | ❌       | All commands      |
-| `cadence`           | Rotation cadence (`day`, `week`, `month`)                                  | ❌       | `week`            |
+| Name                | Description                                                                                          | Required | Default          |
+| ------------------- | ---------------------------------------------------------------------------------------------------- | -------- | ---------------- |
+| `slack-token`       | Slack user token with permissions (see below)                                                        | ✅       | —                |
+| `slack-channels`    | Comma-separated list of Slack channel IDs (required only for some commands , or if commands omitted) | ❌       | —                |
+| `file-path`         | Path to the goalie rotation file                                                                     | ✅       | —                |
+| `mode`              | Rotation mode (`next_as_deputy`, `fixed_full`, etc.)                                                 | ✅       | `next_as_deputy` |
+| `user-group-handle` | Slack user group handle (required for `update_user_group`, or if commands omitted)                   | ❌       | —                |
+| `commands`          | Pipe-separated list of Slack commands to run (see below)                                             | ❌       | All commands     |
+| `custom-message`    | Optional custom message to append to Slack notification                                              | ❌       | —                |
+| `cadence`           | Rotation cadence (`day`, `week`, `month`)                                                            | ❌       | `week`           |
 
 - `slack-channels` is required **if**:
-    - `commands` is not provided (defaults to all commands)
-    - `commands` includes `send_slack_message`
-    - `commands` includes `update_topic_description`
+
+  - `commands` is not provided (defaults to all commands)
+  - `commands` includes `send_slack_message`
+  - `commands` includes `update_topic_description`
 
 - `user-group-handle` is required **if**:
-    - `commands` is not provided (defaults to all commands)
-    - `commands` includes `update_user_group`
+  - `commands` is not provided (defaults to all commands)
+  - `commands` includes `update_user_group`
 
 ---
 
@@ -41,11 +43,11 @@ A custom GitHub Action that automatically rotates your team's goalie (on-call le
 
 The `commands` input accepts one or more of the following, separated by `|`:
 
-| Command                    | Description                                      |
-|----------------------------|--------------------------------------------------|
+| Command                    | Description                                       |
+| -------------------------- | ------------------------------------------------- |
 | `update_user_group`        | Updates the user group with current goalie/deputy |
-| `update_topic_description` | Updates the Slack topic of the given channels   |
-| `send_slack_message`       | Sends a message to the specified channels       |
+| `update_topic_description` | Updates the Slack topic of the given channels     |
+| `send_slack_message`       | Sends a message to the specified channels         |
 
 If `commands` is not provided, **all commands will be executed by default**.
 
@@ -59,6 +61,7 @@ If `commands` is not provided, **all commands will be executed by default**.
 - **`fixed_full`**: Goalie and deputy are pre-paired in the file.
 
 ---
+
 ## 📆 Supported Cadence
 
 - **`day`**: Rotation happens daily.
@@ -101,7 +104,7 @@ name: Rotate Goalie
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 9 * * 1'  # Every Monday at 09:00 UTC
+    - cron: "0 9 * * 1" # Every Monday at 09:00 UTC
 
 # ⚠️ This grants write access to contents — needed for committing changes.
 # In some cases, using a Personal Access Token (PAT) might be more reliable or secure,
@@ -119,12 +122,13 @@ jobs:
         uses: GulerSevil/slack_rotation_action@v1.0.3
         with:
           slack-token: ${{ secrets.SLACK_BOT_TOKEN }}
-          file-path: 'scripts/goalie_rotation.txt'
-          mode: 'next_as_deputy'
-          slack-channels: 'test-slack-channel'
-          commands: 'update_topic_description|send_slack_message'
-          user-group-handle: 'goaliebot'
-          cadence: 'week'
+          file-path: "scripts/goalie_rotation.txt"
+          mode: "next_as_deputy"
+          slack-channels: "test-slack-channel"
+          commands: "update_topic_description|send_slack_message"
+          user-group-handle: "goaliebot"
+          custom-message: "Please welcome our new goalie!"
+          cadence: "week"
 
       - name: Configure Git
         run: |
@@ -153,13 +157,13 @@ To use this GitHub Action (or any CI/CD pipeline), you'll need to set up a dedic
 1. Go to [Slack API Apps](https://api.slack.com/apps) and create a new app in your workspace.
 2. Under **OAuth & Permissions**, add the following **OAuth scopes**:
 
-| Scope                  | Description                                              |
-|------------------------|----------------------------------------------------------|
-| `channels:read`        | View basic information about public channels             |
-| `channels:write.topic` | Set the description (topic) of public channels           |
-| `chat:write`           | Send messages on a user’s behalf                         |
-| `usergroups:read`      | View user groups in a workspace                          |
-| `usergroups:write`     | Create and manage user groups                            |
+| Scope                  | Description                                    |
+| ---------------------- | ---------------------------------------------- |
+| `channels:read`        | View basic information about public channels   |
+| `channels:write.topic` | Set the description (topic) of public channels |
+| `chat:write`           | Send messages on a user’s behalf               |
+| `usergroups:read`      | View user groups in a workspace                |
+| `usergroups:write`     | Create and manage user groups                  |
 
 > 💡 We recommend using a **dedicated Slack user** for automation so actions don't show up as your personal account.
 
@@ -171,9 +175,9 @@ To use this GitHub Action (or any CI/CD pipeline), you'll need to set up a dedic
 
 Store your Slack credentials in your GitHub repository's secrets:
 
-| Secret Name     | Description                                 |
-|------------------|---------------------------------------------|
-| `SLACK_TOKEN`    | Your User OAuth Token from Slack            |
+| Secret Name   | Description                      |
+| ------------- | -------------------------------- |
+| `SLACK_TOKEN` | Your User OAuth Token from Slack |
 
 > 🛡️ These scripts can be used in **any CI/CD** system — not just GitHub Actions — by passing the same token and parameters to the Python script.
 
@@ -183,7 +187,7 @@ Store your Slack credentials in your GitHub repository's secrets:
 
 This rotation script is platform-agnostic and works with any CI/CD tool (GitHub Actions, GitLab CI, Jenkins, CircleCI, etc.). Simply run:
 
-```bash
+````bash
 python -m goaliebot.rotation_entry   --file-path path/to/goalie_schedule.txt ... ```
 
 ---
@@ -204,3 +208,4 @@ Pull requests welcome! Please include tests.
 ## 📄 License
 
 MIT
+````

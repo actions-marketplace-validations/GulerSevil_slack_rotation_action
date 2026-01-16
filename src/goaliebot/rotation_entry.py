@@ -94,6 +94,10 @@ def resolve_user_group_id(slack_token, handle):
     help="Pipe-separated list of commands to run. If not set, all optional Slack commands will be executed.",
 )
 @click.option(
+    "--custom-message",
+    help="Optional custom message to append to the Slack notification.",
+)
+@click.option(
     "--mode",
     default="next_as_deputy",
     type=click.Choice(
@@ -114,7 +118,14 @@ def resolve_user_group_id(slack_token, handle):
     help="Cadence of rotation: day, week, month (default: week)",
 )
 def main(
-    file_path, slack_token, slack_channels, user_group_handle, commands, mode, cadence
+    file_path,
+    slack_token,
+    slack_channels,
+    user_group_handle,
+    commands,
+    custom_message,
+    mode,
+    cadence,
 ):
     """Notify Slack about the goalie rotation."""
     effective_commands = resolve_effective_commands(commands)
@@ -135,6 +146,7 @@ def main(
         user_group_id=user_group_id,
         commands=effective_commands,
         cadence=cadence,
+        custom_message=custom_message,
     )
 
     update_goalie_file(
